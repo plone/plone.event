@@ -579,9 +579,13 @@ def int2dt(dtint):
         raise ValueError("int2dt expects integer values as arguments.")
     minutes = dtint % 60
     hours = dtint // 60 % 24
-    days = dtint // 60 // 24 % 31
-    months = dtint // 60 // 24 // 31 % 12
-    years = dtint // 60 // 24 // 31 // 12
+    # dt2int encodes ``(year * 12 + month) * 31 + day`` with day and month
+    # starting at 1, so shift by one before splitting to decode them.
+    day_number = dtint // 60 // 24 - 1
+    days = day_number % 31 + 1
+    month_number = day_number // 31 - 1
+    months = month_number % 12 + 1
+    years = month_number // 12
     return datetime(years, months, days, hours, minutes, tzinfo=utctz())
 
 

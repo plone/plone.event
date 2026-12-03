@@ -92,3 +92,34 @@ class TestUtils(unittest.TestCase):
         dd.minute = 16
         value = 1077778936
         self.assertEqual(dt2int(dt), value)
+
+    def test_int2dt_round_trips_every_minute_of_a_year(self):
+        from datetime import datetime
+        from datetime import timedelta
+        from plone.event.utils import dt2int
+        from plone.event.utils import int2dt
+        from plone.event.utils import utctz
+
+        # Covers every month including December and every day including
+        # the 31st, see https://github.com/plone/plone.event/issues/11
+        dt = datetime(2019, 1, 1, tzinfo=utctz())
+        end = datetime(2020, 1, 2, tzinfo=utctz())
+        while dt < end:
+            self.assertEqual(int2dt(dt2int(dt)), dt)
+            dt += timedelta(hours=1, minutes=7)
+
+    def test_int2dt_round_trips_edge_dates(self):
+        from datetime import datetime
+        from plone.event.utils import dt2int
+        from plone.event.utils import int2dt
+        from plone.event.utils import utctz
+
+        for args in (
+            (2019, 12, 1, 0, 0),
+            (2019, 1, 31, 0, 0),
+            (2019, 12, 31, 23, 59),
+            (2019, 1, 1, 0, 0),
+            (2020, 2, 29, 12, 30),
+        ):
+            dt = datetime(*args, tzinfo=utctz())
+            self.assertEqual(int2dt(dt2int(dt)), dt)
