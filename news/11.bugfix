@@ -1,0 +1,2 @@
+Fix ``int2dt`` raising ``ValueError`` for integers made by ``dt2int`` from December dates or the 31st of a month.
+[syahra712]
